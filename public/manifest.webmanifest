@@ -1,7 +1,7 @@
 {
   "name": "Boricuir Memory",
   "short_name": "Boricuir",
-  "description": "A Puerto Rican queer culture memory game.",
+  "description": "A bilingual card-matching game celebrating Puerto Rican queer culture, LGBTQIA+ identities, community, and sexual health.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

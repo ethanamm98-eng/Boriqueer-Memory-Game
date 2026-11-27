@@ -172,14 +172,38 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    let pending: { id: number; x: number; y: number; button: HTMLButtonElement } | null = null;
     const handlePointerDown = (event: PointerEvent) => {
-      const button = (event.target as HTMLElement).closest("button");
-      if (!button || button.dataset.sound === "custom") return;
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>("button");
+      pending = button && button.dataset.sound !== "custom"
+        ? { id: event.pointerId, x: event.clientX, y: event.clientY, button }
+        : null;
+    };
+    const handlePointerMove = (event: PointerEvent) => {
+      if (!pending || pending.id !== event.pointerId) return;
+      if (Math.hypot(event.clientX - pending.x, event.clientY - pending.y) > 8) pending = null;
+    };
+    const handlePointerUp = (event: PointerEvent) => {
+      if (!pending || pending.id !== event.pointerId) return;
+      const { button } = pending;
+      pending = null;
+      if (button.disabled || !button.isConnected) return;
       startMusic();
       playEffect("click");
     };
+    const clearPending = () => { pending = null; };
     document.addEventListener("pointerdown", handlePointerDown);
-    return () => document.removeEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("pointermove", handlePointerMove, { passive: true });
+    document.addEventListener("pointerup", handlePointerUp);
+    document.addEventListener("pointercancel", clearPending);
+    window.addEventListener("scroll", clearPending, { passive: true });
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("pointermove", handlePointerMove);
+      document.removeEventListener("pointerup", handlePointerUp);
+      document.removeEventListener("pointercancel", clearPending);
+      window.removeEventListener("scroll", clearPending);
+    };
   }, [playEffect, startMusic]);
 
   useEffect(() => {

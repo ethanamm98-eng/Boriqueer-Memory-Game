@@ -1,6 +1,5 @@
 import { useLanguage } from "../context/LanguageContext";
 import Icon from "./Icon";
-import { getCardImage } from "../data/cardCategories";
 
 export default function AppFooter() {
   const { language } = useLanguage();
@@ -10,7 +9,7 @@ export default function AppFooter() {
     <footer className="app-footer">
       <div className="footer-inner">
         <a className="footer-creator" href="https://www.sexkul.com" target="_blank" rel="noreferrer" aria-label={spanish ? "Visitar Sexkúl" : "Visit Sexkúl"}>
-          <img src={getCardImage(11)} alt="Sexkúl" />
+          <img src="/brand/sexkul-footer-logo.png" alt="Sexkúl" />
           <div>
             <small>{spanish ? "Juego por" : "Game by"}</small>
             <strong>Sexkúl</strong>

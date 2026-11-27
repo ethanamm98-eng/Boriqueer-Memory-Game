@@ -182,11 +182,9 @@ export default function HomeScreen({
               <img src={getCategory("puerto-rico").backImage} alt="" />
             </div>
             <div className="stack-card stack-card-middle">
-              {/* 21 */}
               <img src={getCardImage(21)} alt="" />
             </div>
             <div className="stack-card stack-card-front">
-              {/* 28 */}
               <img src={getCardImage(28)} alt="" />
             </div>
 

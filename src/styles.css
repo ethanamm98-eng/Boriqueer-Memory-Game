@@ -3355,7 +3355,10 @@ h1 {
   width: 42px;
   height: 42px;
   border-radius: 13px;
-  object-fit: cover;
+  object-fit: contain;
+  padding: 3px;
+  background: #fff;
+  border: 1px solid rgba(237, 22, 140, 0.18);
   box-shadow: 0 6px 16px rgba(237, 22, 140, 0.18);
 }
 .footer-creator div {
@@ -6066,8 +6069,12 @@ svg {
   color: #98216d;
   background: #fff0f7;
   cursor: pointer;
-  font-size: 0.8rem;
+  font-size: 1.08rem;
   font-weight: 900;
+}
+.password-field button svg {
+  width: 1em;
+  height: 1em;
 }
 .forgot-password {
   display: block;

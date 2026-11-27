@@ -76,6 +76,14 @@ export default function App() {
   }, [onlineRoomId]);
 
   useEffect(() => {
+    if (screen !== "privacy" && screen !== "terms") return;
+    const frame = window.requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [screen]);
+
+  useEffect(() => {
     const resetAfterLogout = () => {
       localStorage.removeItem(ACTIVE_ROOM_KEY);
       localStorage.removeItem(DISMISSED_ROOM_KEY);
