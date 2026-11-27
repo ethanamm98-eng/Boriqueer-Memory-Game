@@ -3,6 +3,7 @@ import type { GameModeId } from "../types";
 
 export type LeaderboardEntry = {
   id?: string;
+  userId?: string;
   displayName: string;
   avatarUrl: string | null;
   score: number;
@@ -17,6 +18,7 @@ export async function getModeLeaderboard(mode: GameModeId): Promise<LeaderboardE
   if (error) throw error;
   return (data ?? []).map((row: any) => ({
     id: row.id,
+    userId: row.user_id,
     displayName: row.display_name || "Player",
     avatarUrl: row.avatar_url || null,
     score: row.score,
@@ -32,6 +34,7 @@ export async function recordLocalLeaderboard(input: {
   pairs: number;
   moves: number;
   durationSeconds: number;
+  won: boolean;
 }) {
   if (!supabase) return;
   const { data: auth } = await supabase.auth.getUser();
@@ -42,6 +45,7 @@ export async function recordLocalLeaderboard(input: {
     p_pairs: input.pairs,
     p_moves: input.moves,
     p_duration_seconds: input.durationSeconds,
+    p_won: input.won,
   });
   if (error) throw error;
 }

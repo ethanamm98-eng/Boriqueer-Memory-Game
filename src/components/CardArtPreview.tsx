@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useLanguage } from "../context/LanguageContext";
+import { useAccessibility } from "../context/AccessibilityContext";
 
 type CardArtPreviewProps = {
   image: string | null;
@@ -10,11 +11,13 @@ type CardArtPreviewProps = {
 
 export default function CardArtPreview({ image, onClose, context, remote = false }: CardArtPreviewProps) {
   const { t } = useLanguage();
+  const { settings } = useAccessibility();
   useEffect(() => {
     if (!image) return;
-    const timer = window.setTimeout(onClose, remote ? 1050 : 950);
+    const baseDuration = remote ? 1050 : 950;
+    const timer = window.setTimeout(onClose, settings.longerCardPreview ? baseDuration * 2 : baseDuration);
     return () => window.clearTimeout(timer);
-  }, [image, onClose, remote]);
+  }, [image, onClose, remote, settings.longerCardPreview]);
 
   if (!image) return null;
 

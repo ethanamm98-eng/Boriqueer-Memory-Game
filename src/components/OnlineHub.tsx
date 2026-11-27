@@ -91,11 +91,11 @@ export default function OnlineHub({ config, initialCode = "", onBack, onEnterRoo
                 </button>
               </section>}
               <section className="online-choice-card join-card">
-                <span className="choice-icon"><Icon name="arrowRight" /></span><small>{t("invitation")}</small><h2>{t("joinRoom")}</h2>
+                <span className="choice-icon join-choice-icon"><img src="/images/join.svg" alt="" aria-hidden="true" /></span><small>{t("invitation")}</small><h2>{t("joinRoom")}</h2>
                 <p>{t("joinHelp")}</p>
                 {hasInvitation && <div className="invitation-code-notice"><Icon name="mail" /><span>{language === "es" ? "Código completado desde tu invitación" : "Code filled from your invitation"}</span></div>}
                 <label className="room-code-field">{t("roomCode")}<input className={hasInvitation ? "is-invitation-prefilled" : ""} value={code} onChange={(event) => setCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6))} placeholder="ABC123" maxLength={6} autoCapitalize="characters" /></label>
-                <button type="button" className="online-secondary" onClick={joinRoom} disabled={code.length !== 6 || Boolean(busy)}>{busy === "join" ? t("joining") : t("joinGame")}</button>
+                <button type="button" className="online-secondary join-game-button" onClick={joinRoom} disabled={code.length !== 6 || Boolean(busy)}>{busy === "join" ? t("joining") : t("joinGame")}</button>
               </section>
             </div>
           </>

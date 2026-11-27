@@ -74,6 +74,8 @@ export type OnlineRoom = {
   winner_ids: string[];
   created_at: string;
   updated_at: string;
+  rematch_round?: number;
+  rush_preview_started_at?: string | null;
 };
 
 export type RoomPlayer = {
@@ -84,6 +86,8 @@ export type RoomPlayer = {
   score: number;
   streak: number;
   is_ready: boolean;
+  rematch_ready?: boolean;
+  rush_board_ready?: boolean;
   joined_at: string;
   profile?: Pick<Profile, "display_name" | "avatar_url"> | null;
 };

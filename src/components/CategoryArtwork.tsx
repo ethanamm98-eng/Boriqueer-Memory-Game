@@ -12,7 +12,7 @@ const artwork: Record<CardCategoryId, Array<{ src: string; label: string }>> = {
   ],
   general: [{ src: "/images/rainbow-flag.svg", label: "LGBTQIA+ flag" }],
   "puerto-rico": [{ src: "/images/puerto-rico-flag.svg", label: "Puerto Rico" }],
-  "sexual-health": [{ src: "/images/heart-rainbow.svg", label: "Rainbow heart" }],
+  "sexual-health": [{ src: "/images/stethoscope.svg", label: "Stethoscope" }],
   identities: [
     { src: "/images/non-binary-flag.svg", label: "Non-binary flag" },
     { src: "/images/transgender-flag.svg", label: "Transgender flag" },

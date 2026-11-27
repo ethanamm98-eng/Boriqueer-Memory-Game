@@ -100,6 +100,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!supabase) return;
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
+      setSession(null);
+      setProfile(null);
+      setRecoveryMode(false);
+      window.dispatchEvent(new Event("boricuir:logged-out"));
     },
     updateDisplayName: async (displayName) => {
       if (!supabase || !session?.user) throw new Error("You must be signed in.");
@@ -151,6 +155,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { error } = await supabase.rpc("record_local_game", { p_won: won });
       if (error) throw error;
       await fetchProfile(session.user.id);
+      window.dispatchEvent(new Event("boricuir:progression-updated"));
     },
   }), [loading, profile, recoveryMode, session]);
 

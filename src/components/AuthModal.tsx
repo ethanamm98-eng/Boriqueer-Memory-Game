@@ -33,6 +33,7 @@ export default function AuthModal({ open, onClose }: Props) {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [showPasswordConfirm, setShowPasswordConfirm] = useState(false)
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -47,7 +48,24 @@ export default function AuthModal({ open, onClose }: Props) {
     setMessage("");
     setPassword("");
     setConfirm("");
+    setMode("signin");
   }, [open]);
+
+  useEffect(() => {
+    const resetAfterLogout = () => {
+      setMode("signin");
+      setDisplayName("");
+      setEmail("");
+      setPassword("");
+      setConfirm("");
+      setShowPassword(false);
+      setBusy(false);
+      setError("");
+      setMessage("");
+    };
+    window.addEventListener("boricuir:logged-out", resetAfterLogout);
+    return () => window.removeEventListener("boricuir:logged-out", resetAfterLogout);
+  }, []);
 
   if (!open) return null;
 
@@ -101,20 +119,123 @@ export default function AuthModal({ open, onClose }: Props) {
     <div className="modal-backdrop auth-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <section className="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title">
         <button className="auth-close" type="button" onClick={onClose} aria-label={t("close")}>×</button>
-        <div className="auth-logo"><img src="/brand/boricuir-mark.svg" alt="Boricuir Memory" /></div>
+        <div className="auth-logo">
+          <img src="/brand/boricuir-clean-brand.png" alt="Boricuir Memory" /></div>
         <span className="auth-kicker">{t("community")}</span>
         <h2 id="auth-title">{title}</h2>
-        <p>{mode === "reset" ? (es ? "Te enviaremos un enlace seguro por correo." : "We’ll email you a secure recovery link.") : mode === "update" ? (es ? "Escribe y confirma tu nueva contraseña." : "Enter and confirm your new password.") : mode === "signin" ? t("signInHelp") : t("signupHelp")}</p>
+        <p>
+          {mode === "reset" ?
+            (es ? "Te enviaremos un enlace seguro por correo."
+              : "We’ll email you a secure recovery link.")
+            : mode === "update"
+              ? (es ? "Escribe y confirma tu nueva contraseña."
+                : "Enter and confirm your new password.")
+              : mode === "signin" ? t("signInHelp")
+                : t("signupHelp")
+          }
+        </p>
         <form onSubmit={submit} className="auth-form">
-          {mode === "signup" && <label>{t("displayName")}<input required minLength={2} maxLength={30} value={displayName} onChange={(event) => setDisplayName(event.target.value)} autoComplete="nickname" /></label>}
-          {mode !== "update" && <label>{t("email")}<input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" /></label>}
-          {mode !== "reset" && <><label>{t("password")}<span className="password-field"><input required type={showPassword ? "text" : "password"} minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === "signin" ? "current-password" : "new-password"} /><button type="button" onClick={() => setShowPassword(!showPassword)}>{showPassword ? (es ? "Ocultar" : "Hide") : (es ? "Ver" : "Show")}</button></span></label>{(mode === "signup" || mode === "update") && <label>{es ? "Confirmar contraseña" : "Confirm password"}<span className="password-field"><input required type={showPassword ? "text" : "password"} minLength={8} value={confirm} onChange={(event) => setConfirm(event.target.value)} autoComplete="new-password" /></span></label>}</>}
-          {error && <div className="form-message is-error" role="alert">{error}</div>}
-          {message && <div className="form-message is-success" role="status">{message}</div>}
-          <button className="auth-submit" type="submit" disabled={busy}>{busy ? t("pleaseWait") : mode === "signin" ? t("signIn") : mode === "signup" ? t("createAccount") : mode === "reset" ? (es ? "Enviar enlace" : "Send recovery link") : (es ? "Actualizar contraseña" : "Update password")}</button>
+          {mode === "signup" &&
+            <label>{t("displayName")}
+              <input required minLength={2} maxLength={30} value={displayName} onChange={(event) => setDisplayName(event.target.value)} autoComplete="nickname" />
+            </label>
+          }
+          {mode !== "update" &&
+            <label>{t("email")}
+              <input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" />
+            </label>
+          }
+          {mode !== "reset" &&
+            <>
+              <label>
+                {t("password")}
+                <span className="password-field">
+                  <input
+                    required
+                    type={showPassword ? "text" : "password"}
+                    minLength={8}
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    autoComplete={mode === "signin" ? "current-password" : "new-password"}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}>
+                    {/* {showPassword ? (es ? "Ocultar" : "Hide") : (es ? "Ver" : "Show")} */}
+                    {
+                      showPassword ? <Icon name="hide" /> : <Icon name="show" />
+                    }
+                  </button>
+                </span>
+              </label>
+              {(mode === "signup" || mode === "update") &&
+                <label>
+                  {es ? "Confirmar contraseña" : "Confirm password"}
+                  <span className="password-field">
+                    <input
+                      required
+                      type={showPasswordConfirm ? "text" : "password"}
+                      minLength={8}
+                      value={confirm}
+                      onChange={(event) => setConfirm(event.target.value)}
+                      autoComplete="new-password"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPasswordConfirm(!showPasswordConfirm)}>
+                      {
+                        showPasswordConfirm ? <span><Icon name="hide" /></span> : <span><Icon name="show" /></span>
+                      }
+                    </button>
+                  </span>
+                </label>
+              }
+            </>}
+          {error &&
+            <div className="form-message is-error" role="alert">
+              {error}
+            </div>
+          }
+          {message &&
+            <div className="form-message is-success" role="status">{message}</div>
+          }
+          <button
+            className="auth-submit"
+            type="submit"
+            disabled={busy}
+          >
+            {busy ?
+              t("pleaseWait")
+              : mode === "signin" ? t("signIn")
+                : mode === "signup"
+                  ? t("createAccount") : mode === "reset"
+                    ? (es ? "Enviar enlace" : "Send recovery link")
+                    : (es ? "Actualizar contraseña" : "Update password")
+            }
+          </button>
         </form>
-        {mode === "signin" && <button className="forgot-password" type="button" onClick={() => changeMode("reset")}>{es ? "¿Olvidaste tu contraseña?" : "Forgot your password?"}</button>}
-        <button className="auth-switch" type="button" onClick={() => changeMode(mode === "signup" ? "signin" : mode === "signin" ? "signup" : "signin")}>{mode === "signin" ? t("newHere") : t("alreadyAccount")}</button>
+        {mode === "signin" &&
+          <button className="forgot-password" type="button" onClick={() => changeMode("reset")}>
+            {es ? "¿Olvidaste tu contraseña?" : "Forgot your password?"}
+          </button>
+        }
+        <button
+          className="auth-switch"
+          type="button"
+          onClick={() =>
+            changeMode(mode === "signup" ? "signin" : mode === "signin" ? "signup" : "signin")
+          }
+        >
+          {mode === "signin" ? t("newHere") : t("alreadyAccount")}
+        </button>
+        {mode === "signup" &&
+          <p className="auth-legal-note">
+            {es ? "Al crear una cuenta, aceptas los " : "By creating an account, you agree to the "}
+            <a href="#terms" onClick={onClose}>{es ? "Términos de Uso" : "Terms of Use"}</a>
+            {es ? " y reconoces la " : " and acknowledge the "}
+            <a href="#privacy" onClick={onClose}>{es ? "Política de Privacidad" : "Privacy Policy"}</a>.
+          </p>
+        }
       </section>
     </div>
   );

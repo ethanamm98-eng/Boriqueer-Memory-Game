@@ -1,17 +1,20 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { getGameModes } from "../data/gameModes";
 import type { BotDifficulty, GameConfig, GameModeId, PlayableCardCategoryId } from "../types";
-import { ALL_CATEGORY_IDS, CARD_CATEGORIES, getCategoriesLabel, getCategoryLabel, getSelectedPairCount, PLAYABLE_CATEGORIES, TOTAL_CARD_PAIRS } from "../data/cardCategories";
+import { ALL_CATEGORY_IDS, CARD_CATEGORIES, getCategoriesLabel, getCategory, getCardImage, getCategoryLabel, getSelectedPairCount, PLAYABLE_CATEGORIES, TOTAL_CARD_PAIRS } from "../data/cardCategories";
 import { useAudio } from "../audio/AudioProvider";
 import { useLanguage } from "../context/LanguageContext";
 import Icon from "./Icon";
 import CategoryArtwork from "./CategoryArtwork";
+import { randomInt, shuffle } from "../lib/random";
 type Props = {
   config: GameConfig;
   onChange: (value: GameConfig) => void;
   onStart: () => void;
   onOnline: () => void;
   onLibrary: () => void;
+  resumableRoomId: string | null;
+  onResumeRoom: (roomId: string) => void;
 };
 type PlayType = "local" | "online";
 export default function HomeScreen({
@@ -20,6 +23,8 @@ export default function HomeScreen({
   onStart,
   onOnline,
   onLibrary,
+  resumableRoomId,
+  onResumeRoom,
 }: Props) {
   const { language, t } = useLanguage();
   const { playEffect, startMusic } = useAudio();
@@ -40,61 +45,81 @@ export default function HomeScreen({
       setMobileStep(2);
       return;
     }
-    startMusic();
-    playEffect("start");
-    playType === "local" ? onStart() : onOnline();
+    if (playType === "local") {
+      startMusic();
+      playEffect("start");
+      onStart();
+    } else {
+      onOnline();
+    }
   };
   const playRandomGame = () => {
-    const shuffledCategories = [...ALL_CATEGORY_IDS].sort(() => Math.random() - 0.5);
-    const categoryCount = Math.floor(Math.random() * shuffledCategories.length) + 1;
+    const shuffledCategories = shuffle(ALL_CATEGORY_IDS);
+    const categoryCount = randomInt(shuffledCategories.length) + 1;
     const categories = shuffledCategories.slice(0, categoryCount);
     const difficulties: BotDifficulty[] = ["easy", "medium", "hard"];
     const randomConfig: GameConfig = {
       ...config,
-      mode: modes[Math.floor(Math.random() * modes.length)].id,
+      mode: modes[randomInt(modes.length)].id,
       pairCount: getSelectedPairCount(categories),
       playerCount: 1,
-      onlinePlayerCount: [2, 3, 4][Math.floor(Math.random() * 3)],
-      botCount: Math.floor(Math.random() * 3) + 1,
-      botDifficulty: difficulties[Math.floor(Math.random() * difficulties.length)],
+      onlinePlayerCount: [2, 3, 4][randomInt(3)],
+      botCount: randomInt(3) + 1,
+      botDifficulty: difficulties[randomInt(difficulties.length)],
       categories,
     };
 
     setCategoryError(false);
     onChange(randomConfig);
-    startMusic();
-    playEffect("start");
     window.setTimeout(() => {
-      playType === "local" ? onStart() : onOnline();
+      if (playType === "local") {
+        startMusic();
+        playEffect("start");
+        onStart();
+      } else {
+        onOnline();
+      }
     }, 0);
   };
   const es = language === "es";
+  const goToMobileStep = (target: number) => {
+    if (target > 2 && !hasCategories) {
+      setCategoryError(true);
+      setMobileStep(2);
+      return;
+    }
+    setMobileStep(Math.min(4, Math.max(1, target)));
+  };
   const nav = (step: number) => (
     <div className="mobile-step-nav">
-      {step > 1 && (
-        <button type="button" onClick={() => setMobileStep(step - 1)}>
-          <Icon name="arrowLeft" />
-          {es ? "Atrás" : "Back"}
-        </button>
-      )}
-      <span>{step} / 4</span>
-      {step < 4 && (
-        <button
-          type="button"
-          className="next-step"
-          disabled={step === 2 && !hasCategories}
-          onClick={() => {
-            if (step === 2 && !hasCategories) {
-              setCategoryError(true);
-              return;
-            }
-            setMobileStep(step + 1);
-          }}
-        >
-          {es ? "Continuar" : "Continue"}
-          <Icon name="arrowRight" />
-        </button>
-      )}
+      <div className="mobile-step-indicators" aria-label={es ? "Pasos de configuración" : "Setup steps"}>
+        {[1, 2, 3, 4].map((item) => <button type="button" key={item} className={`${item === step ? "is-active" : ""} ${item < step ? "is-complete" : ""}`} aria-current={item === step ? "step" : undefined} aria-label={`${es ? "Paso" : "Step"} ${item}`} onClick={() => goToMobileStep(item)}><span>{item < step ? <Icon name="check" /> : item}</span></button>)}
+      </div>
+      <div className="mobile-step-actions">
+        {step > 1 && (
+          <button type="button" onClick={() => goToMobileStep(step - 1)}>
+            <Icon name="arrowLeft" />
+            {es ? "Atrás" : "Back"}
+          </button>
+        )}
+        {step < 4 && (
+          <button
+            type="button"
+            className="next-step"
+            disabled={step === 2 && !hasCategories}
+            onClick={() => {
+              if (step === 2 && !hasCategories) {
+                setCategoryError(true);
+                return;
+              }
+              goToMobileStep(step + 1);
+            }}
+          >
+            {es ? "Continuar" : "Continue"}
+            <Icon name="arrowRight" />
+          </button>
+        )}
+      </div>
     </div>
   );
   const selectCategories = (categories: PlayableCardCategoryId[]) => {
@@ -141,27 +166,28 @@ export default function HomeScreen({
             <p>{t("heroText")}</p>
 
             {/* Mobile button */}
-            <button
-              type="button"
-              className="mobile-quick-join-button"
-              onClick={onOnline}
-            >
-              <Icon name="login" />
-              <span>
-                <small>{t("quickAction")}</small>
-                <strong>{t("joinPrivateRoom")}</strong>
-              </span>
-            </button>
+            <div className={`home-quick-actions ${resumableRoomId ? "has-active-room" : ""}`}>
+              <button type="button" className="mobile-quick-join-button" onClick={onOnline}>
+                <img className="join-room-icon" src="/images/join.svg" alt="" aria-hidden="true" />
+                <span><small>{t("quickAction")}</small><strong>{t("joinPrivateRoom")}</strong></span>
+              </button>
+              {resumableRoomId && <button type="button" className="resume-room-button" onClick={() => onResumeRoom(resumableRoomId)}>
+                <Icon name="cards" />
+                <span><small>{es ? "Partida activa" : "Active match"}</small><strong>{es ? "Continuar partida" : "Resume game"}</strong></span>
+              </button>}
+            </div>
           </div>
           <div className="hero-card-stack" aria-hidden="true">
             <div className="stack-card stack-card-back">
-              <img src="/cards-v2/back-puerto-rico.webp" alt="" />
+              <img src={getCategory("puerto-rico").backImage} alt="" />
             </div>
             <div className="stack-card stack-card-middle">
-              <img src="/cards-v2/card-23.webp" alt="" />
+              {/* 21 */}
+              <img src={getCardImage(21)} alt="" />
             </div>
             <div className="stack-card stack-card-front">
-              <img src="/cards-v2/card-33.webp" alt="" />
+              {/* 28 */}
+              <img src={getCardImage(28)} alt="" />
             </div>
 
             <div className="deck-count">

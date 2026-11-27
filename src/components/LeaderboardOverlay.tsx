@@ -3,6 +3,8 @@ import type { GameModeId } from "../types";
 import { getModeLeaderboard, type LeaderboardEntry } from "../lib/leaderboard";
 import { useLanguage } from "../context/LanguageContext";
 import Icon from "./Icon";
+import { formatGameTime } from "../lib/formatTime";
+import { useAuth } from "../context/AuthContext";
 
 type Props = {
   mode: GameModeId;
@@ -11,12 +13,9 @@ type Props = {
   onDone: () => void;
 };
 
-function formatTime(seconds: number) {
-  return `${Math.floor(seconds / 60)}:${Math.max(0, seconds % 60).toString().padStart(2, "0")}`;
-}
-
 export default function LeaderboardOverlay({ mode, modeName, fallbackEntries, onDone }: Props) {
   const { t } = useLanguage();
+  const { user } = useAuth();
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
   const [remaining, setRemaining] = useState(12);
   const onDoneRef = useRef(onDone);
@@ -55,10 +54,10 @@ export default function LeaderboardOverlay({ mode, modeName, fallbackEntries, on
       <h2 id="leaderboard-title">{t("modeLeaderboard")}</h2>
       <p>{t("topThreeHelp")}</p>
       <ol className="leaderboard-list">
-        {board.map((entry, index) => <li key={entry.id || `${entry.displayName}-${index}`} className={`rank-${index + 1}`}>
+        {board.map((entry, index) => <li key={entry.id || `${entry.displayName}-${index}`} className={entry.userId && entry.userId === user?.id ? "is-current-player" : undefined}>
           <b className="leaderboard-rank">{index + 1}</b>
           <span className="leaderboard-avatar">{entry.avatarUrl ? <img src={entry.avatarUrl} alt="" /> : entry.displayName.charAt(0).toUpperCase()}</span>
-          <span className="leaderboard-player"><strong title={entry.displayName}>{entry.displayName}</strong><small>{entry.pairs} {t("pairs")} · {entry.moves} {t("moves")} · {formatTime(entry.durationSeconds)}</small></span>
+          <span className="leaderboard-player"><strong title={entry.displayName}>{entry.displayName}</strong><small>{entry.pairs} {t("pairs")} · {entry.moves} {t("moves")} · {formatGameTime(entry.durationSeconds)}</small></span>
           <strong className="leaderboard-score">{entry.score}<small>{t("points")}</small></strong>
         </li>)}
         {!board.length && <li className="leaderboard-empty">{t("firstLeaderboardEntry")}</li>}

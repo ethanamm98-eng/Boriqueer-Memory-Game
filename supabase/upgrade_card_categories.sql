@@ -50,11 +50,11 @@ begin
 
   select array_agg(card_id) into v_selected
   from (
-    select card_id from generate_series(1,80) as cards(card_id)
-    where ('general' = any(p_categories) and card_id between 1 and 33)
-       or ('puerto-rico' = any(p_categories) and card_id between 34 and 54)
-       or ('sexual-health' = any(p_categories) and card_id between 55 and 67)
-       or ('identities' = any(p_categories) and card_id between 68 and 80)
+    select card_id from generate_series(1,75) as cards(card_id)
+    where ('general' = any(p_categories) and card_id between 1 and 28)
+       or ('puerto-rico' = any(p_categories) and card_id between 29 and 49)
+       or ('sexual-health' = any(p_categories) and card_id between 50 and 62)
+       or ('identities' = any(p_categories) and card_id between 63 and 75)
     order by random()
   ) selected;
 

@@ -77,7 +77,7 @@ Deno.serve(async (request: Request) => {
     const safeInviter = escapeHtml(inviterName);
     const safeCode = escapeHtml(roomCode);
     const invitationUrl = `${gameUrl.replace(/\/+$/, "")}/?room=${encodeURIComponent(roomCode)}`;
-    const logoUrl = `${gameUrl.replace(/\/+$/, "")}/brand/boricuir-logo.png`;
+    const logoUrl = `${gameUrl.replace(/\/+$/, "")}/brand/boricuir-clean-brand.png`;
     const es = language === "es";
     const subject = es ? `${inviterName} te invitó a jugar Boricuir Memory` : `${inviterName} invited you to play Boricuir Memory`;
     const heading = es ? "¡Tienes una invitación!" : "You received an invitation!";

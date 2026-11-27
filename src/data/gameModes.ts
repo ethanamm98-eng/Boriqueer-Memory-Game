@@ -1,6 +1,8 @@
 import type { GameMode } from "../types";
 import type { Language } from "../context/LanguageContext";
 
+export const LAST_CHANCE_LIVES = 7;
+
 export const GAME_MODES: GameMode[] = [
   {
     id: "classic",
@@ -29,7 +31,7 @@ export const GAME_MODES: GameMode[] = [
     shortName: "Rush",
     description:
       "Study every card during a brief preview, then race to match them.",
-    rule: "All cards are revealed for 5 seconds before play.",
+    rule: "Adjust the board first, then memorize it for 5–10 seconds based on deck size.",
     accent: "cyan",
   },
   {
@@ -48,7 +50,7 @@ export const GAME_MODES: GameMode[] = [
     name: "Last Chance",
     shortName: "Lives",
     description: "Complete the board before the group runs out of chances.",
-    rule: "The group begins with 5 lives. Every miss costs one.",
+    rule: "The group begins with 7 lives. Every miss costs one.",
     accent: "pink",
   },
 ];
@@ -58,7 +60,7 @@ export const DIFFICULTIES = [
   { pairs: 12, name: "Classic", detail: "24 cards" },
   { pairs: 20, name: "Challenge", detail: "40 cards" },
   { pairs: 40, name: "Expert", detail: "80 cards" },
-  { pairs: 80, name: "Full Deck", detail: "160 cards" },
+  { pairs: 75, name: "Full Deck", detail: "150 cards" },
 ];
 
 const SPANISH_MODES: GameMode[] = [
@@ -90,7 +92,7 @@ const SPANISH_MODES: GameMode[] = [
     shortName: "Ráfaga",
     description:
       "Estudia las cartas brevemente y luego compite para combinarlas.",
-    rule: "Todas las cartas se muestran durante 5 segundos.",
+    rule: "Ajusta el tablero y luego memorízalo de 5 a 10 segundos según su tamaño.",
     accent: "cyan",
   },
   {
@@ -109,7 +111,7 @@ const SPANISH_MODES: GameMode[] = [
     shortName: "Vidas",
     description:
       "Completa el tablero antes de que el grupo pierda sus oportunidades.",
-    rule: "El grupo comienza con 5 vidas. Cada fallo cuesta una.",
+    rule: `El grupo comienza con ${LAST_CHANCE_LIVES} vidas. Cada fallo cuesta una.`,
     accent: "pink",
   },
 ];
@@ -123,7 +125,7 @@ export function getDifficulties(language: Language) {
         { pairs: 12, name: "Clásico", detail: "24 cartas" },
         { pairs: 20, name: "Desafío", detail: "40 cartas" },
         { pairs: 40, name: "Experto", detail: "80 cartas" },
-        { pairs: 80, name: "Baraja completa", detail: "160 cartas" },
+        { pairs: 75, name: "Baraja completa", detail: "150 cartas" },
       ]
     : DIFFICULTIES;
 }
@@ -134,4 +136,10 @@ export function getTimeLimit(pairCount: number) {
   if (pairCount <= 20) return 210;
   if (pairCount <= 40) return 420;
   return 900;
+}
+
+export function getRushPreviewSeconds(pairCount: number) {
+  if (pairCount <= 13) return 5;
+  if (pairCount <= 21) return 7;
+  return 10;
 }

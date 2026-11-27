@@ -32,7 +32,7 @@ create table if not exists public.game_rooms (
   matched_pair_ids integer[] not null default '{}',
   current_player_index integer not null default 0,
   moves integer not null default 0,
-  lives integer not null default 5,
+  lives integer not null default 7,
   started_at timestamptz,
   finished_at timestamptz,
   time_limit_seconds integer not null default 120,
@@ -153,14 +153,15 @@ begin
 end;
 $$;
 
-create or replace function public.get_mode_leaderboard(p_mode text)
-returns table(id uuid, display_name text, avatar_url text, score integer, pairs integer, moves integer, duration_seconds integer)
+drop function if exists public.get_mode_leaderboard(text);
+create function public.get_mode_leaderboard(p_mode text)
+returns table(id uuid, user_id uuid, display_name text, avatar_url text, score integer, pairs integer, moves integer, duration_seconds integer)
 language sql stable security definer set search_path = public as $$
   with ranked as (
     select le.*, row_number() over(partition by le.user_id order by le.score desc, le.duration_seconds asc, le.moves asc, le.created_at asc) as attempt_rank
     from public.leaderboard_entries le where le.mode = p_mode
   )
-  select r.id, p.display_name, p.avatar_url, r.score, r.pairs, r.moves, r.duration_seconds
+  select r.id, r.user_id, p.display_name, p.avatar_url, r.score, r.pairs, r.moves, r.duration_seconds
   from ranked r join public.profiles p on p.id = r.user_id
   where r.attempt_rank = 1
   order by r.score desc, r.duration_seconds asc, r.moves asc
@@ -175,7 +176,7 @@ begin
     select rp.user_id, new.mode, rp.score, cardinality(new.matched_pair_ids), new.moves,
       greatest(0, extract(epoch from (coalesce(new.finished_at, now()) - coalesce(new.started_at, new.created_at)))::integer), 'online', new.id
     from public.room_players rp where rp.room_id = new.id
-    on conflict(room_id, user_id) do nothing;
+    on conflict do nothing;
   end if;
   return new;
 end;
@@ -222,11 +223,11 @@ begin
 
   select array_agg(card_id) into v_selected
   from (
-    select card_id from generate_series(1,80) as cards(card_id)
-    where ('general' = any(p_categories) and card_id between 1 and 33)
-       or ('puerto-rico' = any(p_categories) and card_id between 34 and 54)
-       or ('sexual-health' = any(p_categories) and card_id between 55 and 67)
-       or ('identities' = any(p_categories) and card_id between 68 and 80)
+    select card_id from generate_series(1,75) as cards(card_id)
+    where ('general' = any(p_categories) and card_id between 1 and 28)
+       or ('puerto-rico' = any(p_categories) and card_id between 29 and 49)
+       or ('sexual-health' = any(p_categories) and card_id between 50 and 62)
+       or ('identities' = any(p_categories) and card_id between 63 and 75)
     order by random()
   ) selected;
   if cardinality(v_selected) <> p_pair_count then raise exception 'The board size must match the selected categories.'; end if;
@@ -303,19 +304,21 @@ declare
   v_points integer;
 begin
   select * into v_room from public.game_rooms where id = p_room_id for update;
-  if not found or v_room.status <> 'playing' then raise exception 'This game is not active.'; end if;
+  if not found then raise exception 'This game does not exist.'; end if;
   select * into v_player from public.room_players where room_id = p_room_id and user_id = auth.uid();
   if not found then raise exception 'You are not in this room.'; end if;
+  if v_room.status = 'finished' then return; end if;
+  if v_room.status <> 'playing' then raise exception 'This game is not active.'; end if;
   if v_player.seat_index <> v_room.current_player_index then raise exception 'It is not your turn.'; end if;
-  if v_room.turn_state <> 'ready' then raise exception 'Wait for the current pair to resolve.'; end if;
+  if p_card_index = any(v_room.flipped_indices) then return; end if;
+  if v_room.turn_state <> 'ready' then return; end if;
   if v_room.mode = 'rush' and now() < v_room.started_at + interval '5 seconds' then raise exception 'Wait for the preview to finish.'; end if;
   if v_room.mode = 'clock' and now() >= v_room.started_at + make_interval(secs => v_room.time_limit_seconds) then
     perform public.finish_room(p_room_id); raise exception 'Time is up.';
   end if;
   if p_card_index < 0 or p_card_index >= cardinality(v_room.deck) then raise exception 'Invalid card.'; end if;
-  if p_card_index = any(v_room.flipped_indices) then raise exception 'That card is already flipped.'; end if;
   v_second_match := v_room.deck[p_card_index + 1];
-  if v_second_match = any(v_room.matched_pair_ids) then raise exception 'That pair is already matched.'; end if;
+  if v_second_match = any(v_room.matched_pair_ids) then return; end if;
 
   if cardinality(v_room.flipped_indices) = 0 then
     update public.game_rooms set flipped_indices = array[p_card_index] where id = p_room_id;
@@ -331,7 +334,7 @@ begin
       moves = moves + 1, turn_state = 'resolving', last_flip_was_match = true where id = p_room_id;
     insert into public.room_events(room_id, user_id, event_type, message, payload) values
       (p_room_id, auth.uid(), 'match', public.player_name(auth.uid()) || ' found a match!', jsonb_build_object('pair_id', v_second_match, 'points', v_points));
-    if cardinality(v_room.matched_pair_ids) + 1 = v_room.pair_count then perform public.finish_room(p_room_id); end if;
+    if cardinality(v_room.matched_pair_ids) + 1 >= v_room.pair_count then perform public.finish_room(p_room_id); end if;
   else
     update public.game_rooms set flipped_indices = flipped_indices || p_card_index, moves = moves + 1,
       turn_state = 'resolving', last_flip_was_match = false where id = p_room_id;

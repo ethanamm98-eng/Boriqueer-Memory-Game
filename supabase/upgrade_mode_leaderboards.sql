@@ -27,14 +27,15 @@ begin
 end;
 $$;
 
-create or replace function public.get_mode_leaderboard(p_mode text)
-returns table(id uuid, display_name text, avatar_url text, score integer, pairs integer, moves integer, duration_seconds integer)
+drop function if exists public.get_mode_leaderboard(text);
+create function public.get_mode_leaderboard(p_mode text)
+returns table(id uuid, user_id uuid, display_name text, avatar_url text, score integer, pairs integer, moves integer, duration_seconds integer)
 language sql stable security definer set search_path = public as $$
   with ranked as (
     select le.*, row_number() over(partition by le.user_id order by le.score desc, le.duration_seconds asc, le.moves asc, le.created_at asc) as attempt_rank
     from public.leaderboard_entries le where le.mode = p_mode
   )
-  select r.id, p.display_name, p.avatar_url, r.score, r.pairs, r.moves, r.duration_seconds
+  select r.id, r.user_id, p.display_name, p.avatar_url, r.score, r.pairs, r.moves, r.duration_seconds
   from ranked r join public.profiles p on p.id = r.user_id
   where r.attempt_rank = 1
   order by r.score desc, r.duration_seconds asc, r.moves asc
@@ -49,7 +50,7 @@ begin
     select rp.user_id, new.mode, rp.score, cardinality(new.matched_pair_ids), new.moves,
       greatest(0, extract(epoch from (coalesce(new.finished_at, now()) - coalesce(new.started_at, new.created_at)))::integer), 'online', new.id
     from public.room_players rp where rp.room_id = new.id
-    on conflict(room_id, user_id) do nothing;
+    on conflict do nothing;
   end if;
   return new;
 end;

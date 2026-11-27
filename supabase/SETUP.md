@@ -1,7 +1,7 @@
 # Supabase setup
 
 1. Create a Supabase project.
-2. Open **SQL Editor**, paste all of `schema.sql`, and run it once.
+2. Open **SQL Editor**, paste all of `schema.sql`, and run it once. Then run `upgrade_progression_rematches.sql`, `upgrade_room_expiration.sql`, `upgrade_online_flip_stability.sql`, `upgrade_online_endgame_fix.sql`, `upgrade_configurable_rematches.sql`, and `upgrade_memory_rush_setup.sql` to enable progression, challenges, reconnection, configurable rematches, synchronized Memory Rush setup, reliable online turns, and the one-hour room lifetime.
 3. Open **Authentication > URL Configuration** and add your local and production URLs.
 4. Copy `.env.example` to `.env`.
 5. Add the Project URL and public anon key from **Project Settings > API**.
@@ -13,9 +13,9 @@ Never put the Supabase service-role key in this Vite project. The browser only n
 
 ## Upgrading an existing database
 
-If you already ran an earlier version, run the latest `upgrade_card_categories.sql`, `upgrade_accounts_scores.sql`, and `upgrade_public_profile_pictures.sql` once in the SQL Editor. The category migration enables multi-category private rooms and automatic board sizing for the complete 80-card collection. The profile-picture migration makes avatar images publicly readable while keeping uploads owner-only. New installations only need the complete `schema.sql` file.
+If you already ran an earlier version, run the latest `upgrade_card_categories.sql`, `upgrade_accounts_scores.sql`, `upgrade_public_profile_pictures.sql`, `upgrade_progression_rematches.sql`, `upgrade_room_expiration.sql`, `upgrade_online_flip_stability.sql`, `upgrade_online_endgame_fix.sql`, `upgrade_last_chance_7_lives.sql`, `upgrade_configurable_rematches.sql`, and `upgrade_memory_rush_setup.sql` once in the SQL Editor. Rerun the three deck-aware migrations (`upgrade_card_categories.sql`, `upgrade_last_chance_7_lives.sql`, and `upgrade_configurable_rematches.sql`) after updating to this 75-pair deck so new rooms and rematches use the revised card ranges. The category migration enables multi-category private rooms and automatic board sizing for the complete 75-pair collection. The profile-picture migration makes avatar images publicly readable while keeping uploads owner-only. The progression migration adds same-room rematches, reconnect recovery, levels, achievements, and daily/weekly challenges. The room-expiration migration prevents expired rooms from reconnecting and removes online rooms after one hour. The two online stability migrations prevent overlapping card actions and ensure the final pair can complete, record its leaderboard results, and show the winner screen. The configurable-rematch migration lets the host choose a new mode and category set before the next round. The Memory Rush migration synchronizes board adjustment and preview timing across devices.
 
-For per-mode Top 3 leaderboards, also run `upgrade_mode_leaderboards.sql` once. It records authenticated local results and all online room results; anonymous visitors can read the ranked Top 3 without direct table access.
+For per-mode Top 3 leaderboards, also run the latest `upgrade_mode_leaderboards.sql`. It records authenticated local results and all online room results, returns the player identity needed to highlight only the signed-in player, and lets anonymous visitors read the ranked Top 3 without direct table access.
 
 Password recovery redirects back to the current app address. Add both your local URL (for example `http://localhost:5173`) and deployed production URL under **Authentication > URL Configuration > Redirect URLs**.
 
@@ -48,7 +48,7 @@ npx supabase functions deploy send-room-invite
 
 The branded confirmation template is included at `supabase/templates/confirm-signup.html`. Paste its complete contents into **Authentication > Email Templates > Confirm signup** and use `Confirm your Boricuir Memory account` as the subject.
 
-The branded recovery template is included at `supabase/templates/reset-password.html`. Paste it into **Authentication > Email Templates > Reset password** and use `Reset your Boricuir Memory password` as the subject. Both templates load the public game logo from `https://boricuir.sexkul.com/brand/boricuir-logo.png`; deploy the public assets before testing email delivery.
+The branded recovery template is included at `supabase/templates/reset-password.html`. Paste it into **Authentication > Email Templates > Reset password** and use `Reset your Boricuir Memory password` as the subject. Both templates load the public game logo from `https://boricuir.sexkul.com/brand/boricuir-clean-brand.png`; deploy the public assets before testing email delivery.
 
 For local Edge Function testing, create `supabase/functions/.env` (it is ignored by git) with the same three values, then run:
 

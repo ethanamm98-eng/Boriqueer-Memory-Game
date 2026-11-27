@@ -7,8 +7,8 @@ An enhanced Vite + React multiplayer memory game celebrating Puerto Rican queer 
 Cards are grouped by the border color printed in the supplied deck. Players can select any combination of one, two, three, or all four categories:
 
 - Asuntos LGBTQIA+ generales: 33 pairs
-- Puerto Rico / ser puertorriqueñe: 21 pairs
-- Salud sexual Queer/LGBTQIA+: 13 pairs
+- Puerto Rico / ser boricua: 21 pairs
+- Salud sexual Queer / LGBTQIA+: 13 pairs
 - Identidades de género y orientaciones sexuales: 13 pairs
 
 These counts follow the border colors printed on the 80 actual card faces, which are the source of truth used by category play.
@@ -29,7 +29,7 @@ Supports 1-4 players, multiple board sizes, scores, turns, timers, responsive la
 
 Add the background song as:
 
-`public/songs/background-music.mp3`
+`public/songs/background-music.wav`
 
 Add the following effects inside `public/sound-effects/`:
 
@@ -53,7 +53,7 @@ The online mode includes email/password accounts, player profiles and stats, pri
 Private-room lobbies also include branded Resend email invitations. Invitations contain the sender's display name, the six-character room code, and a complete join link. Native sharing and SMS remain available as fallbacks.
 
 1. Create a Supabase project.
-2. Run `supabase/schema.sql` in the Supabase SQL Editor.
+2. Run `supabase/schema.sql`, then `supabase/upgrade_progression_rematches.sql`, in the Supabase SQL Editor.
 3. Copy `.env.example` to `.env` and add your public project URL and anon key.
 4. Run `npm install` and `npm run dev`.
 
@@ -62,6 +62,12 @@ See `supabase/SETUP.md` for the full setup checklist. Never place a service-role
 The Resend API key is stored only as a Supabase Edge Function secret. Deploy `supabase/functions/send-room-invite` after configuring the secrets described in `supabase/SETUP.md`. Supabase Auth confirmation and recovery messages can use Resend through the custom SMTP settings documented there.
 
 For an existing project, run `supabase/upgrade_card_categories.sql` to add category-aware private rooms, then apply any other upgrade files you have not previously installed.
+
+The `upgrade_progression_rematches.sql` migration enables persistent room recovery, host migration, rematch voting, player levels, achievements, and daily/weekly challenges.
+
+## Installable app and accessibility
+
+The included manifest and service worker make the deployed HTTPS version installable on iOS, Android, and desktop. Local gameplay and previously cached card artwork remain available offline. Settings include reduced motion, high contrast, larger text, category patterns, optional card expansion, and longer card previews.
 
 ## Bots and mobile card previews
 

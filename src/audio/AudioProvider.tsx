@@ -86,7 +86,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   }, [settings]);
 
   useEffect(() => {
-    const music = new Audio("/songs/background-music.mp3");
+    const music = new Audio("/songs/background-music.wav"); // New Song
     music.loop = true;
     music.preload = "auto";
     music.volume = settingsRef.current.musicVolume;
@@ -181,6 +181,23 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     document.addEventListener("pointerdown", handlePointerDown);
     return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, [playEffect, startMusic]);
+
+  useEffect(() => {
+    const stopAfterLogout = () => {
+      musicStartedRef.current = false;
+      if (musicRef.current) {
+        musicRef.current.pause();
+        musicRef.current.currentTime = 0;
+      }
+      celebrationSoundsRef.current.forEach((sound) => {
+        sound.pause();
+        sound.currentTime = 0;
+      });
+      celebrationSoundsRef.current.clear();
+    };
+    window.addEventListener("boricuir:logged-out", stopAfterLogout);
+    return () => window.removeEventListener("boricuir:logged-out", stopAfterLogout);
+  }, []);
 
   const value = useMemo<AudioContextValue>(() => ({
     settings,

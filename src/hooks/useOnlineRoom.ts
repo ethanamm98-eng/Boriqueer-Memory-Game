@@ -10,6 +10,7 @@ export function useOnlineRoom(roomId: string) {
   const [onlineUserIds, setOnlineUserIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [connectionStatus, setConnectionStatus] = useState<"connecting" | "connected" | "reconnecting" | "offline">(navigator.onLine ? "connecting" : "offline");
 
   const refresh = useCallback(async () => {
     try {
@@ -24,6 +25,14 @@ export function useOnlineRoom(roomId: string) {
       setLoading(false);
     }
   }, [roomId]);
+
+  useEffect(() => {
+    const online = () => { setConnectionStatus("reconnecting"); void refresh(); };
+    const offline = () => setConnectionStatus("offline");
+    window.addEventListener("online", online);
+    window.addEventListener("offline", offline);
+    return () => { window.removeEventListener("online", online); window.removeEventListener("offline", offline); };
+  }, [refresh]);
 
   useEffect(() => {
     void refresh();
@@ -43,6 +52,8 @@ export function useOnlineRoom(roomId: string) {
         setOnlineUserIds([...new Set(Object.values(state).flat().map((entry) => entry.user_id).filter(Boolean) as string[])]);
       })
       .subscribe(async (status) => {
+        if (status === "SUBSCRIBED") setConnectionStatus("connected");
+        else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") setConnectionStatus(navigator.onLine ? "reconnecting" : "offline");
         if (status === "SUBSCRIBED") {
           const { data } = await client.auth.getUser();
           if (data.user) await channel.track({ user_id: data.user.id, online_at: new Date().toISOString() });
@@ -52,5 +63,5 @@ export function useOnlineRoom(roomId: string) {
     return () => { void client.removeChannel(channel); };
   }, [refresh, roomId]);
 
-  return { room, players, events, onlineUserIds, loading, error, refresh };
+  return { room, players, events, onlineUserIds, loading, error, refresh, connectionStatus };
 }

@@ -4,6 +4,7 @@ import { useLanguage } from "../context/LanguageContext";
 import Icon from "./Icon";
 import ProfileSettings from "./ProfileSettings";
 import ConfirmDialog from "./ConfirmDialog";
+import ProgressionModal from "./ProgressionModal";
 export default function AppHeader({
   onOpenAuth,
   onHome,
@@ -16,6 +17,7 @@ export default function AppHeader({
   const [open, setOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
+  const [progressionOpen, setProgressionOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const name =
     profile?.display_name || user?.email?.split("@")[0] || t("player");
@@ -26,6 +28,16 @@ export default function AppHeader({
     document.addEventListener("pointerdown", close);
     return () => document.removeEventListener("pointerdown", close);
   }, []);
+  useEffect(() => {
+    const closeAllAccountUi = () => {
+      setOpen(false);
+      setProfileOpen(false);
+      setLogoutOpen(false);
+      setProgressionOpen(false);
+    };
+    window.addEventListener("boricuir:logged-out", closeAllAccountUi);
+    return () => window.removeEventListener("boricuir:logged-out", closeAllAccountUi);
+  }, []);
   return (
     <>
       <header className="app-header">
@@ -35,7 +47,7 @@ export default function AppHeader({
           onClick={onHome}
           aria-label={t("returnHome")}
         >
-          <img src="/brand/boricuir-logo.png" alt="" />
+          <img src="/brand/boricuir-clean-brand.png" alt="Boricuir logo" />
           <span>
             <strong>{t("brand")}</strong>
             <small>By Sexkúl</small>
@@ -89,6 +101,9 @@ export default function AppHeader({
                   >
                     {language === "es" ? "Editar perfil" : "Edit profile"}
                   </button>
+                  <button type="button" onClick={() => { setOpen(false); setProgressionOpen(true); }}>
+                    {language === "es" ? "Progreso y desafíos" : "Progress & challenges"}
+                  </button>
                   <button type="button" onClick={() => { setOpen(false); setLogoutOpen(true); }}>
                     {t("signOut")}
                   </button>
@@ -102,6 +117,7 @@ export default function AppHeader({
         open={profileOpen}
         onClose={() => setProfileOpen(false)}
       />
+      <ProgressionModal open={progressionOpen} onClose={() => setProgressionOpen(false)} />
       <ConfirmDialog
         open={logoutOpen}
         onCancel={() => setLogoutOpen(false)}

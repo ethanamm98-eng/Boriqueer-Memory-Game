@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { getCardImage, getCategory } from "../data/cardCategories";
 import { useLanguage } from "../context/LanguageContext";
 
 export default function LoadingScreen({ onComplete }: { onComplete: () => void }) {
@@ -21,7 +22,7 @@ export default function LoadingScreen({ onComplete }: { onComplete: () => void }
   return <div className="startup-loader" role="status" aria-live="polite">
     <div className="startup-orb orb-one" /><div className="startup-orb orb-two" />
     <section>
-      <div className="startup-cards"><img src="/cards-v2/back.webp" alt="" /><img src="/cards-v2/card-11.webp" alt="" /></div>
+      <div className="startup-cards"><img src={getCategory("all").backImage} alt="" /><img src={getCardImage(11)} alt="" /></div>
       <span>{t("creatorExperience")}</span>
       <h1>Boricuir <em>Memory</em></h1>
       <p>{t("preparingGame")}</p>

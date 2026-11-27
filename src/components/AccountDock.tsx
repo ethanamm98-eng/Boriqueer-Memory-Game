@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import Icon from "./Icon";
 import ConfirmDialog from "./ConfirmDialog";
@@ -9,6 +9,12 @@ export default function AccountDock({ onOpenAuth }: { onOpenAuth: () => void }) 
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
+
+  useEffect(() => {
+    const closeAfterLogout = () => { setOpen(false); setLogoutOpen(false); };
+    window.addEventListener("boricuir:logged-out", closeAfterLogout);
+    return () => window.removeEventListener("boricuir:logged-out", closeAfterLogout);
+  }, []);
 
   if (loading) return <div className="account-dock is-loading">Connecting…</div>;
   if (!user) return <button type="button" className="account-dock sign-in-dock" onClick={onOpenAuth}><Icon name="login" /> Sign in</button>;
