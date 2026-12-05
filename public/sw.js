@@ -1,5 +1,5 @@
-const CACHE = "boricuir-memory-v5-svg-brand";
-const CORE = ["/", "/index.html", "/manifest.webmanifest", "/brand/boricuir-clean-brand.svg", "/brand/boricuir-clean-brand.png", "/brand/sexkul-footer-logo.png"];
+const CACHE = "boricuir-memory-v4-metadata-footer";
+const CORE = ["/", "/index.html", "/manifest.webmanifest", "/brand/boricuir-clean-brand.png", "/brand/sexkul-footer-logo.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(CORE)).then(() => self.skipWaiting()));
