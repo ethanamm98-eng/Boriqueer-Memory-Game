@@ -1,5 +1,5 @@
-const CACHE = "boricuir-memory-v4-metadata-footer";
-const CORE = ["/", "/index.html", "/manifest.webmanifest", "/favicon.svg", "/brand/sexkul-footer-logo.png"];
+const CACHE = "boricuir-memory-v6-complete-favicon-metadata";
+const CORE = ["/", "/index.html", "/manifest.webmanifest", "/favicon.ico", "/favicon-32x32.png", "/apple-touch-icon.png", "/icon-192.png", "/icon-512.png", "/boricuir-link-preview.png", "/brand/boricuir-clean-brand.svg", "/brand/boricuir-clean-brand.png", "/brand/sexkul-footer-logo.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(CORE)).then(() => self.skipWaiting()));

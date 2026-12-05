@@ -120,7 +120,7 @@ export default function AuthModal({ open, onClose }: Props) {
       <section className="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title">
         <button className="auth-close" type="button" onClick={onClose} aria-label={t("close")}>×</button>
         <div className="auth-logo">
-          <img src="/brand/boricuir-clean-brand.png" alt="Boricuir Memory" /></div>
+          <img src="/brand/boricuir-clean-brand.svg" alt="Boricuir Memory" /></div>
         <span className="auth-kicker">{t("community")}</span>
         <h2 id="auth-title">{title}</h2>
         <p>

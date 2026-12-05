@@ -32,7 +32,9 @@ export default function LegalPage({ type, onBack }: Props) {
         </div>
 
         <header className="legal-hero">
-          <div className="legal-brand-mark"><img src="/brand/boricuir-clean-brand.png" alt="" /></div>
+          <div className="legal-brand-mark">
+            <img src="/brand/boricuir-clean-brand.svg" alt="Logo" />
+          </div>
           <p className="legal-kicker">Boricuir Memory · Sexkúl</p>
           <h1>{privacy ? (es ? "Política de Privacidad" : "Privacy Policy") : (es ? "Términos de Uso" : "Terms of Use")}</h1>
           <p className="legal-effective">{es ? "Vigente desde" : "Effective"}: {es ? EFFECTIVE_ES : EFFECTIVE_EN}</p>
