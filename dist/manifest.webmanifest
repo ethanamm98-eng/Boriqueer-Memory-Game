@@ -1,0 +1,15 @@
+{
+  "name": "Boricuir Memory",
+  "short_name": "Boricuir",
+  "description": "A bilingual card-matching game celebrating Puerto Rican queer culture, LGBTQIA+ identities, community, and sexual health.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fff7fb",
+  "theme_color": "#ed168c",
+  "icons": [
+    { "src": "/brand/boricuir-clean-brand.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" },
+    { "src": "/brand/boricuir-clean-brand.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

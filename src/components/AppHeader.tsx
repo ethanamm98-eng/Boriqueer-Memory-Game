@@ -47,7 +47,7 @@ export default function AppHeader({
           onClick={onHome}
           aria-label={t("returnHome")}
         >
-          <img src="/brand/boricuir-clean-brand.png" alt="Boricuir logo" />
+          <img src="/brand/boricuir-clean-brand.svg" alt="Boricuir logo" />
           <span>
             <strong>{t("brand")}</strong>
             <small>By Sexkúl</small>
